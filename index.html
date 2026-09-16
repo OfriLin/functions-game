@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מעבדת הפעולות — C#</title>
+<style>
+:root{
+  --bg:#f5f3fb;
+  --bg2:#eef4f6;
+  --card:#ffffff;
+  --ink:#3d3654;
+  --ink-soft:#7b7492;
+  --line:#e8e3f3;
+  --panel:#3b3653;
+  --panel-2:#332f49;
+  --kw:#f3aecb;
+  --ty:#a3d8e4;
+  --fnm:#ffd9a8;
+  --cm:#8e86a9;
+  --punc:#ded9ef;
+  --val:#ffd8a8;
+  --val-ink:#6b4818;
+  --ok:#5ea982;
+  --ok-bg:#eefaf3;
+  --ok-line:#c4e8d6;
+  --err:#d9736e;
+  --skip:#e08a84;
+  --acc:#6f5fb5;
+  --acc-soft:#efecfa;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:linear-gradient(160deg,var(--bg) 0%,var(--bg2) 100%);
+  background-attachment:fixed;
+  color:var(--ink);
+  font-family:"Heebo","Assistant","Rubik","Segoe UI",system-ui,-apple-system,sans-serif;
+  font-size:17px; line-height:1.6;
+  padding:24px 16px 70px;
+}
+.wrap{max-width:1000px;margin:0 auto}
+
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:27px;font-weight:800;margin:0;letter-spacing:-.02em}
+.sub{margin:3px 0 0;color:var(--ink-soft);font-size:15.5px}
+.pips{display:flex;gap:7px;align-items:center}
+.pip{width:30px;height:9px;border-radius:99px;background:#dcd6ec;transition:background .25s, transform .25s}
+.pip.done{background:var(--ok)}
+.pip.skip{background:var(--skip)}
+.pip.now{background:var(--acc);transform:scaleY(1.7)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;
+  box-shadow:0 10px 26px -20px rgba(70,55,120,.5);padding:18px 20px}
+.card + .card{margin-top:16px}
+.stage-head{margin-bottom:14px}
+.stage-head h2{margin:0;font-size:20px;font-weight:800}
+
+#stageWrap{position:relative}
+.code{
+  direction:ltr;text-align:left;
+  background:var(--panel);color:var(--punc);
+  font-family:ui-monospace,"JetBrains Mono","Cascadia Mono",Consolas,"Courier New",monospace;
+  font-size:16.5px;line-height:1.95;
+  border-radius:16px;padding:14px 18px;overflow:visible;
+}
+.code.call{margin-top:14px;background:var(--panel-2);padding-bottom:44px}
+.punc{color:var(--punc)}
+.kw{color:var(--kw)} .ty{color:var(--ty)} .fnm{color:var(--fnm);font-weight:600} .cm{color:var(--cm)}
+.sig{padding-bottom:34px}
+.body-block{border-inline-start:2px solid #544d72;padding-inline-start:14px;margin:2px 0 2px 6px;
+  border-radius:8px;transition:box-shadow .2s, background .2s}
+.body-block.working{background:#453f61;box-shadow:0 0 0 2px rgba(255,216,168,.4), 0 0 24px rgba(255,216,168,.2)}
+.mystery{color:var(--cm)}
+.gear{display:inline-block;opacity:0;transform:translateY(1px)}
+.working .gear{opacity:1;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes work{
+  0%{transform:none} 12%{transform:translate(-3px,1px) rotate(-.7deg)}
+  26%{transform:translate(3px,-1px) rotate(.7deg)} 40%{transform:translate(-3px,2px) rotate(-.5deg)}
+  55%{transform:translate(3px,-2px) rotate(.5deg)} 70%{transform:translate(-2px,1px) rotate(-.3deg)}
+  85%{transform:translate(2px,-1px) rotate(.3deg)} 100%{transform:none}}
+.body-block.working{animation:work .5s linear 2}
+
+.ptok,.vtok{position:relative;display:inline-block}
+.slot{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);
+  display:block;white-space:nowrap;font-size:14px;line-height:1.5}
+.pad{display:inline-block;min-width:30px;height:20px;border:1.6px dashed #625a83;border-radius:7px}
+.pill{display:inline-block;background:var(--val);color:var(--val-ink);font-weight:700;
+  padding:1px 9px;border-radius:8px;box-shadow:0 4px 12px -5px rgba(255,216,168,.95)}
+.pill.pop{animation:pop .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{0%{transform:scale(.3);opacity:0} 60%{transform:scale(1.22)} 100%{transform:scale(1)}}
+.rslot{display:inline-block;vertical-align:middle}
+.caret{color:#6f6791;font-size:12px;display:block;text-align:center;line-height:1}
+
+.arg{
+  width:80px;font:inherit;font-size:15.5px;text-align:center;
+  background:#2a2740;color:var(--val);border:1.6px solid #574f78;border-radius:9px;
+  padding:2px 6px;outline:none;transition:border-color .15s, box-shadow .15s;
+}
+.arg::placeholder{color:#8b83a8;font-size:13.5px}
+.arg:focus{border-color:var(--val);box-shadow:0 0 0 3px rgba(255,216,168,.22)}
+.arg.bad{border-color:var(--err);color:#ffb3af;animation:shake .5s}
+@keyframes shake{0%,100%{transform:translateX(0)}15%{transform:translateX(-7px)}30%{transform:translateX(7px)}
+  45%{transform:translateX(-5px)}60%{transform:translateX(5px)}80%{transform:translateX(-2px)}}
+.nope{position:absolute;z-index:40;font-size:26px;color:var(--err);font-weight:900;
+  pointer-events:none;animation:nope .8s forwards}
+@keyframes nope{0%{transform:scale(.4) rotate(-25deg);opacity:0}
+  25%{transform:scale(1.2) rotate(8deg);opacity:1} 70%{opacity:1} 100%{transform:scale(1) translateY(-14px);opacity:0}}
+
+.chip{position:absolute;z-index:50;background:var(--val);color:var(--val-ink);
+  font-family:ui-monospace,Consolas,monospace;font-weight:700;font-size:15.5px;
+  padding:3px 11px;border-radius:10px;box-shadow:0 8px 18px -6px rgba(90,60,10,.4);pointer-events:none}
+
+/* actions */
+.row{margin-top:16px}
+.row + .row{margin-top:12px}
+.note{margin:12px 0 0;color:var(--ink-soft);font-size:15.5px}
+button{
+  font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;
+  border:1px solid transparent;border-radius:12px;padding:9px 18px;transition:transform .08s, filter .15s, background .15s;
+}
+button:active{transform:translateY(1px)}
+button:focus-visible{outline:3px solid #bdb2ec;outline-offset:2px}
+.primary{background:var(--acc);color:#fff}
+.primary:hover{filter:brightness(1.12)}
+.ghost{background:#fff;color:var(--acc);border-color:#d6cff0}
+.ghost:hover{background:var(--acc-soft)}
+.gold{background:var(--val);color:var(--val-ink)}
+.gold:hover{filter:brightness(1.04)}
+.tiny{font-size:14.5px;padding:7px 14px;font-weight:600}
+button[disabled]{opacity:.45;cursor:not-allowed}
+
+.msg{font-size:16px;font-weight:600;margin-top:10px}
+.msg:empty{display:none}
+.msg .hint{display:block;font-weight:500;font-size:15px;color:var(--ink-soft);margin-top:2px}
+.msg.err{color:var(--err)}
+.msg.ok{color:var(--ok)}
+
+.log h3{margin:0 0 8px;font-size:16px}
+.log ul{list-style:none;margin:0;padding:0;direction:ltr;text-align:left;max-height:190px;overflow:auto}
+.log li{font-family:ui-monospace,Consolas,monospace;font-size:15px;padding:4px 8px;border-radius:8px}
+.log li:nth-child(odd){background:#f8f6fd}
+.log .out{color:var(--acc);font-weight:700}
+.log .empty{direction:rtl;text-align:right;color:var(--ink-soft);font-size:15px;font-family:inherit;background:none!important}
+
+.reveal{display:none}
+.reveal.open{display:block}
+textarea{
+  width:100%;min-height:120px;direction:ltr;text-align:left;
+  font-family:ui-monospace,Consolas,monospace;font-size:16px;line-height:1.7;
+  border:1.6px solid var(--line);border-radius:14px;padding:12px;background:#fdfcff;color:var(--ink);
+  resize:vertical;outline:none}
+textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(111,95,181,.13)}
+textarea.bad{border-color:var(--err);animation:shake .5s}
+.namebox{display:none;margin-top:16px;border-top:1px dashed var(--line);padding-top:16px}
+.namebox.open{display:block}
+.namebox input{font:inherit;font-size:16px;direction:ltr;text-align:left;padding:8px 12px;
+  border:1.6px solid var(--line);border-radius:11px;width:230px;background:#fdfcff;color:var(--ink)}
+.namebox input:focus{outline:none;border-color:var(--acc)}
+.namebox input.bad{border-color:var(--err);color:var(--err);animation:shake .5s}
+.trust{display:none;margin-top:14px;background:var(--ok-bg);border:1px solid var(--ok-line);border-radius:14px;padding:13px 15px}
+.trust.open{display:block}
+.trust .names{direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace;
+  font-size:15.5px;margin-top:6px;color:var(--acc);font-weight:700}
+
+#finish{display:none;text-align:center;padding:34px 20px}
+#finish h2{font-size:26px;margin:0 0 10px}
+#finish p{max-width:580px;margin:0 auto 10px;color:var(--ink-soft)}
+#cf{position:fixed;inset:0;pointer-events:none;z-index:999;display:none}
+
+@media (max-width:640px){
+  body{font-size:16px;padding:16px 10px 60px}
+  .code{font-size:14.5px;padding:12px}
+  .arg{width:70px;font-size:14px}
+  h1{font-size:22px}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001s!important}}
+</style>
+</head>
+<body>
+<canvas id="cf"></canvas>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>מעבדת הפעולות</h1>
+      <p class="sub">שלחו ערכים לפעולה, גלו מה היא מחזירה ופענחו מה הפעולה עושה.</p>
+    </div>
+    <div class="pips" id="pips" aria-label="התקדמות"></div>
+  </header>
+
+  <div class="card" id="game">
+    <div class="stage-head"><h2 id="stageTitle"></h2></div>
+
+    <div id="stageWrap"></div>
+
+    <div class="row"><button class="primary" id="sendBtn">שליחת הערכים לפעולה</button></div>
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+    <p class="note">אפשר לשנות את הערכים ולשלוח שוב, עד שתפענחו מה הפעולה עושה!</p>
+    <div class="row"><button class="gold" id="revealBtn">גיליתי מה הפעולה עושה!</button></div>
+    <div class="row"><button class="ghost tiny" id="hintBtn">רמז</button></div>
+    <div class="msg" id="hintMsg" role="status" aria-live="polite"></div>
+  </div>
+
+  <div class="card log">
+    <h3>ניסיונות בשלב הזה</h3>
+    <ul id="log"><li class="empty">עדיין לא שלחת ערכים.</li></ul>
+  </div>
+
+  <div class="card reveal" id="reveal">
+    <h3 style="margin:0 0 8px;font-size:17px">כתבו את גוף הפעולה בקוד C#</h3>
+    <p style="margin:0 0 10px;color:var(--ink-soft);font-size:15px">רק מה שנמצא בין הסוגריים המסולסלים — כולל שורת ה־return.</p>
+    <textarea id="answerBox" spellcheck="false" placeholder="return ..."></textarea>
+    <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <button class="primary" id="checkBtn">בדיקת התשובה</button>
+      <button class="ghost tiny" id="closeReveal">חזרה לניסויים</button>
+      <button class="ghost tiny" id="skipBtn">דלג לשלב הבא</button>
+    </div>
+    <div class="msg" id="ansMsg" role="status" aria-live="polite"></div>
+
+    <div class="namebox" id="nameBox">
+      <h3 style="margin:0 0 6px;font-size:17px">עכשיו תנו לפעולה שם</h3>
+      <p style="margin:0 0 10px;color:var(--ink-soft);font-size:15px">שם שמתאר בצורה הטובה ביותר מה הפעולה עושה, במקום <code id="curName" style="direction:ltr;display:inline-block"></code>.</p>
+      <input id="nameInput" spellcheck="false" placeholder="MyFunctionName">
+      <button class="primary" id="nameBtn" style="margin-inline-start:8px">שמירת השם</button>
+      <div class="msg" id="nameMsg" role="status" aria-live="polite"></div>
+      <div class="trust" id="trustBox">
+        <div style="font-weight:700">אני סומך עליך שמצאת שם טוב. אלו השמות שאני ממליץ עליהם:</div>
+        <div class="names" id="recNames"></div>
+        <div class="row"><button class="primary" id="nextBtn">לשלב הבא</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="finish">
+    <h2>כל הכבוד! 🎉</h2>
+    <div class="row"><button class="primary" id="restartBtn">מהתחלה</button></div>
+  </div>
+
+</div>
+
+<script>
+"use strict";
+
+/* ================= טיפוסים ================= */
+const TYPES = {
+  int:{
+    ok:s=>/^[+-]?\d+$/.test(s),
+    parse:s=>parseInt(s,10),
+    hint:"טיפוס int מקבל מספר שלם בלבד, למשל 7 או 3-."
+  },
+  double:{
+    ok:s=>/^[+-]?(\d+(\.\d+)?|\.\d+)$/.test(s),
+    parse:s=>parseFloat(s),
+    hint:"טיפוס double מקבל מספר עם נקודה עשרונית או בלעדיה, למשל 4.5 או 12."
+  },
+  bool:{
+    ok:s=>/^(true|false)$/.test(s),
+    parse:s=>s==="true",
+    hint:"טיפוס bool מקבל true או false בלבד, באותיות קטנות."
+  },
+  char:{
+    ok:s=>/^'[^']'$/.test(s),
+    parse:s=>s.charAt(1),
+    hint:"טיפוס char מקבל תו אחד בין מרכאות בודדות, למשל 'A'."
+  },
+  string:{
+    ok:s=>/^"[^"]*"$/.test(s),
+    parse:s=>s.slice(1,-1),
+    hint:'טיפוס string מקבל טקסט בין מרכאות כפולות, למשל "שלום".'
+  }
+};
+
+function numStr(v){ return String(Math.round(v*1e10)/1e10); }
+function fromCode(n){
+  if(n<32||n===127) return "\\u"+("0000"+n.toString(16)).slice(-4);
+  return String.fromCharCode(n);
+}
+function fmt(type,v){
+  if(type==="char") return "'"+(typeof v==="number"?fromCode(v):v)+"'";
+  if(type==="string") return '"'+v+'"';
+  if(type==="bool") return v?"true":"false";
+  if(type==="double") return numStr(v);
+  return String(v);
+}
+/* מרחב ההרצה: char יכול להיות תו או קוד מספרי, לפי השלב */
+function toRun(type,v,mode){ return (type==="char"&&mode==="code") ? v.charCodeAt(0) : v; }
+
+/* ================= השלבים ================= */
+const STAGES = [
+{
+  fname:"Step1", ret:"int", varName:"answer", charMode:"str",
+  params:[{n:"a",t:"int"},{n:"b",t:"int"}],
+  fn:(a,b)=>a+b,
+  sol:"return a + b;",
+  tests:[[3,7],[0,0],[-4,10],[125,25],[1,1]],
+  hint:"שלחו 3 ו־7, ואחר כך 10 ו־2. השוו כל פעם בין שני הערכים שנכנסו לערך שחזר.",
+  names:["Sum","Add","AddTwoNumbers"]
+},
+{
+  fname:"Step2", ret:"bool", varName:"answer", charMode:"str",
+  params:[{n:"c",t:"double"}],
+  fn:(c)=>(c>20),
+  sol:"if (c > 20)\n    return true;\nreturn false;",
+  tests:[[5],[30],[20],[20.5],[0],[-3],[19.99]],
+  hint:"שלחו 5, אחר כך 30. אחר כך התקרבו לאט לגבול וחפשו את המספר המדויק שבו התשובה מתחלפת.",
+  names:["IsOver20","IsBiggerThan20","IsAboveLimit"]
+},
+{
+  fname:"Step3", ret:"string", varName:"r", charMode:"str",
+  params:[{n:"a",t:"double"},{n:"b",t:"int"},{n:"t",t:"string"}],
+  fn:(a,b,t)=>t+numStr(a-b),
+  sol:"double d = a - b;\nreturn t + d;",
+  tests:[[5.5,2,"x"],[2,7,"gap "],[0,0,"n="],[10.25,4,"a"],[3,3,""],[-2.5,1,"z"]],
+  hint:"שימו לב איפה הטקסט ששלחתם מופיע בתוצאה, ומה מצטרף אליו. אחר כך שמרו את הטקסט ושנו רק את a ואת b.",
+  names:["TextWithDifference","LabelDifference","DescribeGap"]
+},
+{
+  fname:"Step4", ret:"string", varName:"g", charMode:"str",
+  params:[{n:"a",t:"int"},{n:"letter",t:"char"}],
+  fn:(a,letter)=>(a%2===0 ? letter+"-yes" : letter+"-no"),
+  sol:'if (a % 2 == 0)\n{\n    return letter + "-yes";\n}\nelse\n{\n    return letter + "-no";\n}',
+  tests:[[2,"A"],[3,"A"],[0,"z"],[7,"q"],[10,"m"],[5,"B"]],
+  hint:"שלחו את אותה אות פעם עם מספר זוגי ופעם עם אי־זוגי, והשוו בין שתי התוצאות.",
+  names:["IsEvenLabel","MarkIfEven","LetterEvenAnswer"]
+},
+{
+  fname:"Step5", ret:"string", varName:"result", charMode:"str",
+  params:[{n:"text",t:"string"},{n:"number",t:"int"},{n:"flag",t:"bool"}],
+  fn:(text,number,flag)=>(flag? text+number : number+text),
+  sol:"if (flag)\n    return text + number;\nreturn number + text;",
+  tests:[["hi",5,true],["hi",5,false],["abc",-3,false],["",0,true],["x",12,true],["x",12,false]],
+  hint:"שלחו בדיוק את אותם text ו־number פעם עם true ופעם עם false, והשוו בין שתי התוצאות.",
+  names:["JoinTextAndNumber","CombineByFlag","MergeTextNumber"]
+},
+{
+  fname:"Step6", ret:"char", varName:"answer", charMode:"code",
+  params:[{n:"c",t:"char"},{n:"shift",t:"int"}],
+  fn:(c,shift)=>c+shift,
+  sol:"int code = c + shift;\nchar result = (char)code;\nreturn result;",
+  tests:[[97,1],[65,2],[122,-1],[97,0],[100,5],[70,3]],
+  hint:"שלחו 'a' עם 1, ואחר כך 'a' עם 2. איפה נמצאת האות שחוזרת ביחס לאות שנכנסה?",
+  names:["ShiftLetter","MoveCharBy","CaesarShift"]
+}
+];
+
+/* ================= מצב ================= */
+let si = 0;
+let busy = false;
+let wrongTries = 0;
+let inputs = [];
+const status = STAGES.map(()=>"");   // "" | "done" | "skip"
+
+const $ = id=>document.getElementById(id);
+const wait = ms=>new Promise(r=>setTimeout(r,ms));
+const esc = s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+/* ================= בניית שלב ================= */
+function pips(){
+  $("pips").innerHTML = STAGES.map((_,i)=>{
+    const cls = i===si ? "now" : (status[i] || "");
+    return `<span class="pip ${cls}" title="שלב ${i+1}"></span>`;
+  }).join("");
+}
+
+function buildStage(){
+  const st = STAGES[si];
+  $("stageTitle").textContent = "שלב "+(si+1)+" מתוך 6";
+  pips();
+
+  const sigParams = st.params.map((p,i)=>
+    `<span class="ptok"><span class="ty">${p.t}</span> ${p.n}<span class="slot" id="ps${i}"><span class="caret">▲</span><span class="pad"></span></span></span>`
+  ).join('<span class="punc">, </span>');
+
+  const callArgs = st.params.map((p,i)=>
+    `<input class="arg" id="in${i}" placeholder="ערך" spellcheck="false" autocomplete="off">`
+  ).join(", ");
+
+  $("stageWrap").innerHTML = `
+    <div class="code">
+      <div class="sig"><span class="kw">static</span> <span class="ty">${st.ret}</span> <span class="fnm">${st.fname}</span>(${sigParams})</div>
+      <div>{</div>
+      <div class="body-block" id="bodyBlock">
+        <div class="mystery">// ??? מה קורה כאן <span class="gear">⚙</span></div>
+        <div><span class="kw">return</span> <span class="rslot" id="rs"><span class="pad"></span></span><span>;</span></div>
+      </div>
+      <div>}</div>
+    </div>
+    <div class="code call">
+      <span class="ty">${st.ret}</span> <span class="vtok">${st.varName}<span class="slot" id="vs"><span class="caret">▲</span><span class="pad"></span></span></span>
+      <span> = </span><span class="fnm">${st.fname}</span>(${callArgs});
+    </div>`;
+
+  inputs = st.params.map((_,i)=>$("in"+i));
+  inputs.forEach(el=>{
+    el.addEventListener("input",()=>{el.classList.remove("bad"); $("msg").textContent="";});
+    el.addEventListener("keydown",e=>{ if(e.key==="Enter"){e.preventDefault();runCall();} });
+  });
+
+  $("log").innerHTML = '<li class="empty">עדיין לא שלחת ערכים.</li>';
+  $("msg").textContent = ""; $("msg").className="msg";
+  $("hintMsg").textContent = ""; $("hintMsg").className="msg";
+  $("reveal").classList.remove("open");
+  $("nameBox").classList.remove("open");
+  $("trustBox").classList.remove("open");
+  $("answerBox").value = ""; $("answerBox").disabled = false;
+  $("nameInput").value = ""; $("nameInput").disabled = false; $("nameInput").classList.remove("bad");
+  $("nameBtn").disabled = false;
+  $("nameMsg").textContent = ""; $("nameMsg").className = "msg";
+  $("ansMsg").textContent = ""; $("ansMsg").className="msg";
+  $("curName").textContent = st.fname;
+  $("recNames").textContent = st.names.join("   ·   ");
+  wrongTries = 0;
+  $("sendBtn").disabled = false;
+  $("checkBtn").disabled = false;
+  inputs[0].focus();
+}
+
+/* ================= אנימציית תעופה ================= */
+function flyChip(text, fromEl, toEl, dur){
+  const wrap = $("stageWrap");
+  const wr = wrap.getBoundingClientRect();
+  const a = fromEl.getBoundingClientRect();
+  const b = toEl.getBoundingClientRect();
+  const chip = document.createElement("div");
+  chip.className = "chip"; chip.textContent = text;
+  wrap.appendChild(chip);
+  const cw = chip.offsetWidth, ch = chip.offsetHeight;
+  const x0 = a.left-wr.left+a.width/2-cw/2, y0 = a.top-wr.top+a.height/2-ch/2;
+  const x1 = b.left-wr.left+b.width/2-cw/2, y1 = b.top-wr.top+b.height/2-ch/2;
+  chip.style.left = x0+"px"; chip.style.top = y0+"px";
+  const dx = x1-x0, dy = y1-y0;
+  const lift = -Math.max(46, Math.abs(dy)*0.55);
+  const an = chip.animate([
+    {transform:"translate(0,0) scale(1) rotate(0deg)"},
+    {transform:`translate(${dx*0.5}px,${dy*0.5+lift}px) scale(1.16) rotate(-4deg)`, offset:0.55},
+    {transform:`translate(${dx}px,${dy}px) scale(.92) rotate(0deg)`}
+  ],{duration:dur||720, easing:"cubic-bezier(.35,0,.35,1)", fill:"forwards"});
+  return an.finished.then(()=>chip.remove(), ()=>chip.remove());
+}
+function fillSlot(el, text, withCaret){
+  el.innerHTML = (withCaret?'<span class="caret">▲</span>':"")+`<span class="pill pop">${esc(text)}</span>`;
+}
+function showNope(el){
+  const wrap = $("stageWrap"), wr = wrap.getBoundingClientRect(), r = el.getBoundingClientRect();
+  const x = document.createElement("div");
+  x.className = "nope"; x.textContent = "✗";
+  x.style.left = (r.left-wr.left+r.width/2-9)+"px";
+  x.style.top = (r.top-wr.top-30)+"px";
+  wrap.appendChild(x);
+  setTimeout(()=>x.remove(),900);
+}
+
+/* ================= הרצת קריאה ================= */
+async function runCall(){
+  if(busy) return;
+  const st = STAGES[si];
+  st.params.forEach((_,i)=>{$("ps"+i).innerHTML='<span class="caret">▲</span><span class="pad"></span>';});
+  $("rs").innerHTML = '<span class="pad"></span>';
+  $("vs").innerHTML = '<span class="caret">▲</span><span class="pad"></span>';
+
+  const raws = inputs.map(el=>el.value.trim());
+  let empty=false; const badTypes=[];
+  st.params.forEach((p,i)=>{
+    if(raws[i]===""){ empty=true; inputs[i].classList.add("bad"); showNope(inputs[i]); }
+    else if(!TYPES[p.t].ok(raws[i])){ badTypes.push(p); inputs[i].classList.add("bad"); showNope(inputs[i]); }
+  });
+  const m = $("msg");
+  if(badTypes.length){
+    const hints = [...new Set(badTypes.map(p=>TYPES[p.t].hint))].join(" ");
+    m.className = "msg err";
+    m.innerHTML = "הערך לא מתאים לטיפוס הפרמטר"+`<span class="hint">${esc(hints)}</span>`;
+    return;
+  }
+  if(empty){ m.className="msg err"; m.textContent="צריך למלא ערך לכל אחד מהפרמטרים"; return; }
+
+  busy = true; $("sendBtn").disabled = true;
+  m.className="msg"; m.textContent="";
+
+  const vals = st.params.map((p,i)=>TYPES[p.t].parse(raws[i]));
+  const shown = st.params.map((p,i)=>fmt(p.t,vals[i]));
+
+  await Promise.all(st.params.map(async (p,i)=>{
+    await wait(i*150);
+    await flyChip(shown[i], inputs[i], $("ps"+i), 720);
+    fillSlot($("ps"+i), shown[i], true);
+  }));
+  await wait(260);
+
+  const bb = $("bodyBlock");
+  bb.classList.add("working");
+  await wait(1050);
+  bb.classList.remove("working");
+
+  const runVals = st.params.map((p,i)=>toRun(p.t,vals[i],st.charMode));
+  const out = st.fn.apply(null,runVals);
+  const outShown = fmt(st.ret,out);
+  fillSlot($("rs"), outShown, false);
+  await wait(420);
+  await flyChip(outShown, $("rs"), $("vs"), 780);
+  fillSlot($("vs"), outShown, true);
+
+  addLog(shown,outShown);
+  busy = false; $("sendBtn").disabled = false;
+}
+
+function addLog(args,out){
+  const st = STAGES[si];
+  const ul = $("log");
+  const first = ul.querySelector(".empty");
+  if(first) first.remove();
+  const li = document.createElement("li");
+  li.innerHTML = `${esc(st.fname)}(${args.map(esc).join(", ")}) &nbsp;→&nbsp; <span class="out">${esc(out)}</span>`;
+  ul.prepend(li);
+}
+
+/* ================= בדיקת גוף הפעולה ================= */
+function stripWrapper(src){
+  let c = src.replace(/\/\/[^\n]*/g,"").replace(/\/\*[\s\S]*?\*\//g,"");
+  if(/^\s*(public\s+|private\s+|static\s+)*[A-Za-z_]\w*\s+[A-Za-z_]\w*\s*\([^)]*\)\s*\{/.test(c)){
+    const i=c.indexOf("{"), j=c.lastIndexOf("}");
+    if(i>-1&&j>i) c=c.slice(i+1,j);
+  }
+  c = c.trim();
+  if(c.startsWith("{")&&c.endsWith("}")) c=c.slice(1,-1);
+  return c;
+}
+function csToJs(src,mode){
+  let c = src;
+  if(mode==="code"){
+    c = c.replace(/'\\n'/g,"10").replace(/'\\t'/g,"9").replace(/'\\0'/g,"0")
+         .replace(/'\\''/g,"39").replace(/'\\\\'/g,"92")
+         .replace(/'([^'\\])'/g,(m,ch)=>String(ch.charCodeAt(0)));
+  }
+  c = c.replace(/\bMath\.Abs\b/g,"Math.abs").replace(/\bMath\.Max\b/g,"Math.max")
+       .replace(/\bMath\.Min\b/g,"Math.min").replace(/\bMath\.Pow\b/g,"Math.pow")
+       .replace(/\bMath\.Round\b/g,"Math.round").replace(/\bMath\.Floor\b/g,"Math.floor")
+       .replace(/\bMath\.Sqrt\b/g,"Math.sqrt");
+  c = c.replace(/\.ToString\(\)/g,".toString()").replace(/\.Length\b/g,".length");
+  c = c.replace(/\(\s*int\s*\)/g,"~~").replace(/\(\s*(char|double|float|long|string)\s*\)/g,"");
+  c = c.replace(/\b(int|double|float|long|decimal|string|char|bool|var)\s+(?=[A-Za-z_])/g,"let ");
+  return c;
+}
+function sameOut(a,b,type){
+  if(type==="double") return typeof a==="number" && Math.abs(a-b)<1e-9;
+  if(type==="string") return typeof a!=="undefined" && a!==null && String(a)===String(b);
+  if(type==="bool") return (a===true||a===false) && a===b;
+  if(type==="char") return a===b;
+  return a===b;
+}
+function checkBody(src){
+  const st = STAGES[si];
+  const raw = stripWrapper(src);
+  if(!raw) return {ok:false,why:"התיבה ריקה. כתבו את גוף הפעולה, כולל שורת ה־return."};
+  if(!/\breturn\b/.test(raw)) return {ok:false,why:"אין כאן return. פעולה שמחזירה "+st.ret+" חייבת להחזיר ערך."};
+  if(/\b(while|for|foreach|do)\b/.test(raw)) return {ok:false,why:"בשלב הזה אין צורך בלולאה. נסו פתרון קצר יותר."};
+
+  let f;
+  try{
+    const js = "const Console={WriteLine(){},Write(){}};\n"+csToJs(raw,st.charMode);
+    f = new Function(...st.params.map(p=>p.n), js);
+  }catch(e){
+    return {ok:false,why:"לא הצלחתי להריץ את הקוד. בדקו נקודה־פסיק, סוגריים ואיות."};
+  }
+  for(const t of st.tests){
+    let got;
+    try{ got = f.apply(null,t); }
+    catch(e){ return {ok:false,why:"הקוד נעצר בשגיאה בזמן ההרצה. בדקו את שמות המשתנים."}; }
+    const want = st.fn.apply(null,t);
+    if(!sameOut(got,want,st.ret)){
+      const argsShown = st.params.map((p,i)=>{
+        const v = (p.t==="char" && typeof t[i]==="number") ? fromCode(t[i]) : t[i];
+        return fmt(p.t,v);
+      });
+      return {ok:false,why:"על "+st.fname+"("+argsShown.join(", ")+") הפעולה מחזירה "+fmt(st.ret,want)+", והקוד שלכם מחזיר משהו אחר."};
+    }
+  }
+  return {ok:true};
+}
+
+/* ================= קונפטי ================= */
+function confetti(){
+  const c=$("cf"), ctx=c.getContext("2d");
+  c.width=innerWidth; c.height=innerHeight; c.style.display="block";
+  const cols=["#ffd8a8","#b6a6e8","#a8ddc6","#f3aecb","#a3d8e4","#ffe9a8","#c9b6f0"];
+  const P=[];
+  for(let i=0;i<150;i++) P.push({
+    x:Math.random()*c.width, y:-20-Math.random()*c.height*0.5,
+    w:5+Math.random()*7, h:3+Math.random()*6,
+    vy:2.2+Math.random()*3.6, vx:-1.6+Math.random()*3.2,
+    a:Math.random()*6.28, va:-0.22+Math.random()*0.44, col:cols[i%cols.length]});
+  let t=0;
+  (function loop(){
+    ctx.clearRect(0,0,c.width,c.height);
+    for(const p of P){
+      p.x+=p.vx; p.y+=p.vy; p.a+=p.va;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.a);
+      ctx.fillStyle=p.col; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore();
+    }
+    t++;
+    if(t<230) requestAnimationFrame(loop);
+    else { ctx.clearRect(0,0,c.width,c.height); c.style.display="none"; }
+  })();
+}
+
+/* ================= מעבר שלבים ================= */
+function advance(mark){
+  status[si] = mark;
+  si++;
+  if(si>=STAGES.length){
+    $("game").style.display="none";
+    document.querySelector(".log").style.display="none";
+    $("reveal").classList.remove("open");
+    $("reveal").style.display="none";
+    $("finish").style.display="block";
+    pips();
+    if(mark==="done") confetti();
+    $("finish").scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+  }
+  buildStage();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ================= חיווט ================= */
+$("sendBtn").addEventListener("click",runCall);
+
+$("hintBtn").addEventListener("click",()=>{
+  const h = $("hintMsg");
+  h.className = "msg";
+  h.innerHTML = `<span class="hint">${esc(STAGES[si].hint)}</span>`;
+});
+
+$("revealBtn").addEventListener("click",()=>{
+  $("reveal").classList.add("open");
+  $("answerBox").focus();
+  $("reveal").scrollIntoView({behavior:"smooth",block:"center"});
+});
+$("closeReveal").addEventListener("click",()=>{
+  $("reveal").classList.remove("open");
+  $("game").scrollIntoView({behavior:"smooth",block:"center"});
+});
+$("skipBtn").addEventListener("click",()=>advance("skip"));
+
+$("checkBtn").addEventListener("click",()=>{
+  const box = $("answerBox"), m = $("ansMsg");
+  const res = checkBody(box.value);
+  if(res.ok){
+    m.className="msg ok"; m.textContent="בדיוק! זה מה שהפעולה עושה.";
+    $("nameBox").classList.add("open");
+    $("nameInput").focus();
+    box.disabled = true;
+    $("checkBtn").disabled = true;
+    $("sendBtn").disabled = true;
+  }else{
+    wrongTries++;
+    box.classList.remove("bad"); void box.offsetWidth; box.classList.add("bad");
+    m.className="msg err";
+    m.innerHTML = "עוד לא. "+esc(res.why)+(wrongTries>=2?`<span class="hint">${esc(STAGES[si].hint)}</span>`:"");
+  }
+});
+$("answerBox").addEventListener("input",()=>$("answerBox").classList.remove("bad"));
+
+function checkName(raw){
+  if(!raw) return "צריך לכתוב שם לפעולה.";
+  if(/\s/.test(raw)) return "בשם של פעולה אין רווחים. חברו את המילים יחד, כל מילה באות גדולה.";
+  if(/^[0-9]/.test(raw)) return "שם של פעולה לא יכול להתחיל בספרה.";
+  if(!/^[A-Za-z_][A-Za-z0-9_]*$/.test(raw)) return "בשם של פעולה מותרות רק אותיות באנגלית, ספרות וקו תחתון.";
+  if(!/^[A-Z]/.test(raw)) return "שם של פעולה מתחיל באות גדולה.";
+  return "";
+}
+$("nameBtn").addEventListener("click",()=>{
+  const inp = $("nameInput"), nm = $("nameMsg");
+  const raw = inp.value.trim();
+  const err = checkName(raw);
+  if(err){
+    nm.className = "msg err"; nm.textContent = err;
+    inp.classList.remove("bad"); void inp.offsetWidth; inp.classList.add("bad");
+    inp.focus();
+    return;
+  }
+  nm.className = "msg"; nm.textContent = "";
+  inp.classList.remove("bad");
+  inp.value = raw;
+  inp.disabled = true;
+  $("nameBtn").disabled = true;
+  $("trustBox").classList.add("open");
+  confetti();
+  $("trustBox").scrollIntoView({behavior:"smooth",block:"center"});
+});
+$("nameInput").addEventListener("input",()=>{
+  $("nameInput").classList.remove("bad");
+  $("nameMsg").textContent = "";
+});
+$("nameInput").addEventListener("keydown",e=>{ if(e.key==="Enter"){e.preventDefault();$("nameBtn").click();} });
+
+$("nextBtn").addEventListener("click",()=>advance("done"));
+
+$("restartBtn").addEventListener("click",()=>{
+  si=0; status.fill("");
+  $("game").style.display="";
+  document.querySelector(".log").style.display="";
+  $("reveal").style.display="";
+  $("finish").style.display="none";
+  buildStage();
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+
+buildStage();
+</script>
+</body>
+</html>
