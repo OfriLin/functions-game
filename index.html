@@ -35,7 +35,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 </svg>
 
 <style>
-.top{padding-top:22px}
+.top{padding-top:10px}
+.copy{margin:0 0 6px;font-size:13px;color:var(--mut)}
 .hrow{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 24px;flex-wrap:wrap}
 .top h1{font-size:clamp(46px,8vw,72px);color:var(--ink);position:relative;display:inline-block}
 .top h1 svg{position:absolute;left:0;right:0;bottom:-6px;width:100%;height:14px}
@@ -44,10 +45,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .namef{display:flex;align-items:flex-end;gap:8px;font-weight:600}
 .namef input{font:inherit;font-size:17px;border:0;border-bottom:2px dashed var(--ink);background:transparent;width:190px;padding:4px 2px;color:var(--pen);outline:none}
 .namef input:focus{border-bottom-style:solid;border-bottom-color:var(--pen)}
-.score{display:flex;gap:10px;font-weight:700}
-.sc{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;background:#fff;transform:rotate(-1.5deg)}
-.sc:nth-child(2){transform:rotate(1.5deg)}
-.sc svg{width:22px;height:22px}
+.score{display:flex;gap:22px;align-items:center;padding:2px 6px}
+.sc{display:inline-flex;align-items:baseline;gap:6px;font-size:15px;font-weight:600;color:var(--mut);background:linear-gradient(transparent 58%,#FFE86B 58%,#FFE86B 92%,transparent 92%);padding:0 4px}
+.sc b{font-family:"Amatic SC",sans-serif;font-size:40px;line-height:1;color:var(--ink)}
+.sc svg{width:24px;height:24px;align-self:center}
 .tiles{display:flex;flex-wrap:wrap;gap:10px;padding-block:20px 22px}
 .tile{width:50px;height:50px;background:#fff;border:0;padding:0;display:grid;place-items:center;font-family:"Amatic SC",sans-serif;font-size:28px;font-weight:700;line-height:1;transition:transform .15s}
 .tile:nth-child(3n){transform:rotate(1.5deg)}.tile:nth-child(3n+1){transform:rotate(-1.2deg)}
@@ -64,16 +65,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pdfb[hidden]{display:none}
 </style>
 <header class="top wrap" id="top">
+  <p class="copy">© עפרי לין סטרשנוב</p>
   <div class="hrow">
     <div>
       <h1>מעבדת הפעולות<svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 9 C60 3 120 12 180 6 S270 4 296 8" fill="none" stroke="#FFD52E" stroke-width="6" stroke-linecap="round"/></svg></h1>
       <p class="tag">הריצו ערכים, גלו מה הפעולה עושה, ופצחו את הקוד.</p>
     </div>
     <div class="fields">
-      <label class="namef" for="stName">שם:<input id="stName" autocomplete="name" spellcheck="false"></label>
       <div class="score" aria-label="ניקוד">
-        <span class="sc sk" title="שלבים שהושלמו"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13 C7 15 8 17 10 19 C13 13 17 8 21 4" fill="none" stroke="#1B6E3A" stroke-width="3" stroke-linecap="round"/></svg><b id="sDone">0</b>/16</span>
-        <span class="sc sk" title="בונוסים"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.8 6.4 6.7.6-5.1 4.5 1.6 6.7L12 17.1l-6 3.6 1.6-6.7-5.1-4.5 6.7-.6z" fill="#FFD52E" stroke="#2A2A33" stroke-width="1.6" stroke-linejoin="round"/></svg><b id="sStar">0</b></span>
+        <span class="sc" title="שלבים שהושלמו"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13 C7 15 8 17 10 19 C13 13 17 8 21 4" fill="none" stroke="#1B6E3A" stroke-width="3" stroke-linecap="round"/></svg><b id="sDone">0</b><span>/16 שלבים</span></span>
+        <span class="sc" title="בונוסים"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.8 6.4 6.7.6-5.1 4.5 1.6 6.7L12 17.1l-6 3.6 1.6-6.7-5.1-4.5 6.7-.6z" fill="#FFD52E" stroke="#2A2A33" stroke-width="1.6" stroke-linejoin="round"/></svg><b id="sStar">0</b><span>בונוסים</span></span>
       </div>
       <button class="btn sk sm pdfb" id="pdfTop" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>הורדת PDF</button>
     </div>
@@ -152,7 +153,6 @@ body.split .wrap{max-width:1440px}
       <span class="tape" aria-hidden="true"></span>
       <div class="ghead">
         <h2 id="stageTitle">שלב 1</h2>
-        <span class="lvl" id="lvl"></span>
       </div>
       <div id="stageWrap"></div>
       <div class="actions">
@@ -311,6 +311,13 @@ li.CodeMirror-hint-active{background:var(--hy);color:var(--ink)}
 @keyframes wowin{0%{transform:scale(.2) rotate(-25deg)}100%{transform:none}}
 #cf{position:fixed;inset:0;pointer-events:none;z-index:950;display:none}
 #repHost{position:fixed;left:-12000px;top:0;width:800px}
+.ndlg{position:fixed;inset:0;z-index:850;display:grid;place-items:center;background:rgba(24,24,34,.55);padding:16px}
+.ndlg[hidden]{display:none}
+.ncard{background:#fff;padding:22px 24px;width:min(420px,100%);transform:rotate(-.8deg)}
+.ncard h3{font-size:40px}
+.ncard input{width:100%;font:inherit;font-size:18px;color:var(--pen);border:0;border-bottom:2px dashed var(--ink);background:#FFFBE0;padding:8px 6px;outline:none}
+.ncard input:focus{border-bottom-style:solid;border-bottom-color:var(--pen)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .coach{position:fixed;inset:0;z-index:800;pointer-events:none}
 .coach[hidden]{display:none}
 .hole{position:fixed;box-shadow:0 0 0 200vmax rgba(24,24,34,.72);outline:3px dashed var(--hy);outline-offset:4px;transition:all .3s;animation:fadein .5s}
@@ -357,6 +364,16 @@ li.CodeMirror-hint-active{background:var(--hy);color:var(--ink)}
 </div>
 <canvas id="cf"></canvas>
 <div id="repHost" aria-hidden="true"></div>
+<div class="ndlg" id="ndlg" hidden>
+  <form class="ncard sk" id="nform" aria-labelledby="ndT">
+    <h3 id="ndT">איך קוראים לכם?</h3>
+    <p class="note" style="margin:4px 0 12px">השם יופיע בראש הדוח שתגישו למורה.</p>
+    <label class="sr" for="stName">שם מלא</label>
+    <input id="stName" autocomplete="name" spellcheck="false" placeholder="שם מלא">
+    <div class="brow"><button class="btn blue sk" type="submit">הורדת PDF</button><button class="btn sk sm" type="button" id="nCancel">ביטול</button></div>
+    <p class="fb err" id="nMsg" role="status" aria-live="polite"></p>
+  </form>
+</div>
 <div class="coach" id="coach" hidden>
   <div class="hole" id="hole"></div>
   <svg class="carrow" id="carrow" viewBox="0 0 70 80" aria-hidden="true"><path d="M50 6 C20 14 14 40 30 66 M18 56 L30 68 L40 52" fill="none" stroke="#FFE86B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -475,8 +492,6 @@ function sigHtml(st,withSlots){
 function buildStage(){
   const st=STAGES[si],r=R[si];
   $("stageTitle").textContent="שלב "+(si+1)+" מתוך "+N;
-  const lv=si<5?1:si<11?2:3;
-  $("lvl").innerHTML=`רמה: ${["קלה","בינונית","מאתגרת"][lv-1]}<span class="bars" aria-hidden="true">${[1,2,3].map(k=>`<i class="${k<=lv?"on":""}"></i>`).join("")}</span>`;
   const args=st.params.map((p,i)=>`<input class="arg" id="in${i}" placeholder="כתבו כאן" spellcheck="false" autocomplete="off" aria-label="ערך עבור ${p.n} (${p.t})">`).join(", ");
   $("stageWrap").innerHTML=`
     <div class="code sk">
@@ -956,8 +971,6 @@ async function blockCanvas(html){
 }
 async function makePdf(msgId){
   const m=$(msgId);m.className="fb soft";
-  student=$("stName").value.trim();save();
-  if(!student){m.className="fb err";m.textContent="כתבו את השם שלכם בשורת השם בראש הדף, ואז הורידו.";if(!onFinish)$("stName").focus();return;}
   if(!dl){m.className="fb err";m.textContent="ההורדה לא זמינה כאן.";return;}
   m.textContent="מכין את הדוח...";
   try{
@@ -1038,15 +1051,18 @@ $("edRun").addEventListener("click",runBonus);
 $("nextBtn").addEventListener("click",next);
 $("next2").addEventListener("click",next);
 $("backLab").addEventListener("click",()=>go(0));
-$("stName").addEventListener("input",()=>{student=$("stName").value;save();});
-$("pdfTop").addEventListener("click",()=>makePdf("pdfMsg"));
-$("pdfFin").addEventListener("click",()=>makePdf("pdfMsg2"));
+let pdfTarget="pdfMsg";
+function askName(target){pdfTarget=target;$("stName").value=student;$("nMsg").textContent="";$("ndlg").hidden=false;$("stName").focus();}
+$("nform").addEventListener("submit",e=>{e.preventDefault();const v=$("stName").value.trim();if(!v){$("nMsg").textContent="כתבו את השם שלכם.";$("stName").focus();return;}student=v;save();$("ndlg").hidden=true;makePdf(pdfTarget);});
+$("nCancel").addEventListener("click",()=>{$("ndlg").hidden=true;});
+$("ndlg").addEventListener("keydown",e=>{if(e.key==="Escape")$("ndlg").hidden=true;});
+$("pdfTop").addEventListener("click",()=>askName("pdfMsg"));
+$("pdfFin").addEventListener("click",()=>askName("pdfMsg2"));
 
 /* ===== start ===== */
 const hot=window.claude&&window.claude.hot;
 function start(d){
   try{load(d&&d.R?d:JSON.parse(localStorage.getItem(LS)||"null"));}catch(e){}
-  $("stName").value=student;
   buildStage();
 }
 try{if(hot&&hot.snapshot)hot.snapshot(()=>({si,R,student}));}catch(e){}
